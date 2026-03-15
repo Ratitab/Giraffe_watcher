@@ -38,6 +38,7 @@ class AWFlask(Flask):
         cors_origins=[],
         custom_static=dict(),
         auth_token: str = "",
+        allowed_hosts: str = "",
         static_folder=static_folder,
         static_url_path="",
     ):
@@ -55,6 +56,7 @@ class AWFlask(Flask):
         )
         self.config["HOST"] = host  # needed for host-header check
         self.config["AUTH_TOKEN"] = (auth_token or "").strip()
+        self.config["ALLOWED_HOSTS"] = (allowed_hosts or "").strip()
         with self.app_context():
             _config_cors(cors_origins, testing)
 
@@ -143,6 +145,7 @@ def _start(
     cors_origins: List[str] = [],
     custom_static: Dict[str, str] = dict(),
     auth_token: str = "",
+    allowed_hosts: str = "",
 ):
     app = AWFlask(
         host,
@@ -151,6 +154,7 @@ def _start(
         cors_origins=cors_origins,
         custom_static=custom_static,
         auth_token=auth_token or "",
+        allowed_hosts=allowed_hosts or "",
     )
     try:
         app.run(

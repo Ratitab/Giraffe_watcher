@@ -47,6 +47,7 @@ def main():
         cors_origins=settings.cors_origins,
         custom_static=settings.custom_static,
         auth_token=settings.auth_token,
+        allowed_hosts=settings.allowed_hosts,
     )
 
 
@@ -108,6 +109,7 @@ def parse_settings():
     settings.storage = config[configsection]["storage"]
     settings.cors_origins = config[configsection]["cors_origins"]
     settings.custom_static = dict(config[configsection]["custom_static"])
+    settings.allowed_hosts = config[configsection].get("allowed_hosts", "") or ""
     settings.auth_token = config[configsection].get("auth_token", "") or ""
 
     """ If a argument is not none, override the config value """

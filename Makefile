@@ -67,7 +67,8 @@ endif
 # What it does:
 #  - Installs all the Python modules
 #  - Builds the web UI and bundles it with aw-server
-build: aw-core/.git
+# (No submodule dependency: repo is flattened, no .gitmodules)
+build:
 #	avoid keyring/secretstorage DBus errors during poetry install (e.g. aniso8601)
 	@export KEYRING_DISABLE=1; \
 	pip install 'setuptools>49.1.1'; \
@@ -102,10 +103,9 @@ endif
 # Update
 # ------
 #
-# Pulls the latest version, updates all the submodules, then runs `make build`.
+# Pulls the latest version, then runs `make build`. (No submodules; repo is flattened.)
 update:
 	git pull
-	git submodule update --init --recursive
 	make build
 
 
@@ -145,9 +145,6 @@ test-integration:
 	# aw-server-python
 	@echo "== Integration testing aw-server =="
 	@pytest ./scripts/tests/integration_tests.py ./aw-server/tests/ -v
-
-%/.git:
-	git submodule update --init --recursive
 
 ifeq ($(TAURI_BUILD),true)
 	ICON := "aw-tauri/src-tauri/icons/icon.png"

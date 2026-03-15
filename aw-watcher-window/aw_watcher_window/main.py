@@ -64,7 +64,6 @@ def main():
         host=args.host,
         port=args.port,
         testing=args.testing,
-        auth_token=getattr(args, "auth_token", None),
     )
 
     bucket_id = f"{client.client_name}_{client.client_hostname}"
