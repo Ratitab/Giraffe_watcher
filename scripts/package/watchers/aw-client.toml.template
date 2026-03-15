@@ -1,0 +1,21 @@
+# ActivityWatch watchers – client config (server URL + auth).
+# Used when you run the Start ActivityWatch Watchers launcher.
+# Placeholders: SERVER_HOST, SERVER_PORT, SERVER_PROTOCOL (set when building the package).
+
+[server]
+hostname = "SERVER_HOST"
+port = "SERVER_PORT"
+protocol = "SERVER_PROTOCOL"
+auth_token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJjb21wYW55X2lkIjoiNTA3ZjFmNzdiY2Y4NmNkNzk5NDM5MDExIiwibmFtZSI6ImFjY2Vzc190b2tlbiIsImNvbXBhbnkiOiJYMiIsImlhdCI6MTc3MzYwMzA0NSwiZXhwIjoxODA1MTM5MDQ1fQ.sXv0ydMZJxpJwdzmhM2cPztk4kg6N_H2ejmtK8aOKHk"
+
+[client]
+commit_interval = 10
+
+[server-testing]
+hostname = "SERVER_HOST"
+port = "SERVER_PORT"
+protocol = "SERVER_PROTOCOL"
+auth_token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJjb21wYW55X2lkIjoiNTA3ZjFmNzdiY2Y4NmNkNzk5NDM5MDExIiwibmFtZSI6ImFjY2Vzc190b2tlbiIsImNvbXBhbnkiOiJYMiIsImlhdCI6MTc3MzYwMzA0NSwiZXhwIjoxODA1MTM5MDQ1fQ.sXv0ydMZJxpJwdzmhM2cPztk4kg6N_H2ejmtK8aOKHk"
+
+[client-testing]
+commit_interval = 5

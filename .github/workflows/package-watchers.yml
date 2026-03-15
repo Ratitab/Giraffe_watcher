@@ -1,0 +1,84 @@
+# Build watchers-only installers (the "runner" files) for macOS and Windows.
+# Run manually: Actions → "Package watchers" → Run workflow (optionally set SERVER_HOST).
+# Artifacts: download the zips / setup.exe and give them to employees. They never build.
+name: Package watchers
+
+on:
+  workflow_dispatch:
+    inputs:
+      server_host:
+        description: "Server hostname or IP (for config in the package)"
+        required: false
+        default: "YOUR_SERVER.example.com"
+
+jobs:
+  package-macos:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: 'recursive'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install poetry==1.4.2
+          python3 -m venv venv
+          source venv/bin/activate
+          poetry install
+          make build SKIP_SERVER_RUST=true
+
+      - name: Build watchers package (macOS)
+        run: |
+          source venv/bin/activate
+          export SERVER_HOST="${{ github.event.inputs.server_host || 'YOUR_SERVER.example.com' }}"
+          make package-watchers
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: activitywatch-watchers-macos
+          path: |
+            dist/activitywatch-watchers-macos.zip
+            dist/activitywatch-watchers/
+
+  package-windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: 'recursive'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Inno Setup
+        run: choco install innosetup -y
+
+      - name: Install dependencies
+        run: |
+          pip install poetry==1.4.2
+          python -m venv venv
+          source venv/Scripts/activate
+          poetry install
+          make build SKIP_SERVER_RUST=true
+
+      - name: Build watchers package (Windows)
+        run: |
+          source venv/Scripts/activate
+          export SERVER_HOST="${{ github.event.inputs.server_host || 'YOUR_SERVER.example.com' }}"
+          make package-watchers
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: activitywatch-watchers-windows
+          path: |
+            dist/activitywatch-watchers-setup.exe
+            dist/activitywatch-watchers-windows.zip
+            dist/activitywatch-watchers/

@@ -23,9 +23,13 @@ else
 	SUBMODULES := aw-core aw-client aw-qt aw-server aw-server-rust aw-watcher-afk aw-watcher-window
 endif
 
-# Exclude aw-server-rust if SKIP_SERVER_RUST is true
+# Exclude aw-server-rust if SKIP_SERVER_RUST is true or cargo (Rust) is not installed
 ifeq ($(SKIP_SERVER_RUST),true)
 	SUBMODULES := $(filter-out aw-server-rust,$(SUBMODULES))
+else
+	ifeq ($(shell command -v cargo 2>/dev/null),)
+		SUBMODULES := $(filter-out aw-server-rust,$(SUBMODULES))
+	endif
 endif
 # Include extras if AW_EXTRAS is true
 ifeq ($(AW_EXTRAS),true)
@@ -64,9 +68,10 @@ endif
 #  - Installs all the Python modules
 #  - Builds the web UI and bundles it with aw-server
 build: aw-core/.git
-#	needed due to https://github.com/pypa/setuptools/issues/1963
-#	would ordinarily be specified in pyproject.toml, but is not respected due to https://github.com/pypa/setuptools/issues/1963
-	pip install 'setuptools>49.1.1'
+#	avoid keyring/secretstorage DBus errors during poetry install (e.g. aniso8601)
+	@export KEYRING_DISABLE=1; \
+	pip install 'setuptools>49.1.1'; \
+	pip install 'packaging>=24.2'; \
 	for module in $(SUBMODULES); do \
 		echo "Building $$module"; \
 		if [ "$$module" = "aw-server-rust" ] && [ "$(TAURI_BUILD)" = "true" ]; then \
@@ -74,12 +79,11 @@ build: aw-core/.git
 		else \
 			make --directory=$$module build SKIP_WEBUI=$(SKIP_WEBUI) || { echo "Error in $$module build"; exit 2; }; \
 		fi; \
-	done
-#   The below is needed due to: https://github.com/ActivityWatch/activitywatch/issues/173
-	make --directory=aw-client build
-	make --directory=aw-core build
-#	Needed to ensure that the server has the correct version set
+	done; \
+	make --directory=aw-client build; \
+	make --directory=aw-core build; \
 	python -c "import aw_server; print(aw_server.__version__)"
+#	(one shell so KEYRING_DISABLE applies to all sub-makes)
 
 
 # Install
@@ -178,6 +182,12 @@ dist/ActivityWatch.dmg: dist/ActivityWatch.app
 	# NOTE: This does not codesign the dmg, that is done in the CI config
 	pip install dmgbuild
 	dmgbuild -s scripts/package/dmgbuild-settings.py -D app=dist/ActivityWatch.app "ActivityWatch" dist/ActivityWatch.dmg
+
+# Watchers-only package (for employees: window + AFK watchers + config)
+# Run on macOS or Windows to get that platform's installer. Set SERVER_HOST (and optionally AUTH_TOKEN).
+# Example: make package-watchers SERVER_HOST=activitywatch.company.com
+package-watchers:
+	export SERVER_HOST AUTH_TOKEN; bash scripts/package/package-watchers.sh
 
 dist/notarize:
 	./scripts/notarize.sh
